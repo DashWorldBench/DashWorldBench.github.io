@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DashWorld — Benchmarking Visual World Modeling on Dashboards</title>
+  <meta name="description" content="DashWorld is a benchmark of 188 real-world dashboards across six domains and twelve languages, evaluating whether vision-language models and image editors can predict the visual consequences of dashboard interactions across five tasks.">
+  <meta name="theme-color" content="#F5F3EE">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DashWorld — Benchmarking Visual World Modeling on Dashboards">
+  <meta property="og:description" content="Can a model predict what a dashboard interaction does before it happens? A benchmark of 188 dashboards, 12 languages, 5 tasks, 1,200 instances.">
+  <meta property="og:image" content="https://dashworldbench.github.io/assets/fig01-teaser.webp">
+
+  <!-- Replace the data URI favicon with assets/favicon.svg if preferred -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F5F3EE'/%3E%3Crect x='3' y='4' width='3' height='8' fill='%232F6BD8'/%3E%3Crect x='6.5' y='4' width='3' height='8' fill='%23D96C2B'/%3E%3Crect x='10' y='4' width='3' height='8' fill='%233B8B58'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add('js');
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch (e) { /* ignore */ }
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m && document.documentElement.dataset.theme === 'dark') m.content = '#14171A';
+    })();
+  </script>
+</head>
+<body>
+
+  <a class="skip mono" href="#top">Skip to content</a>
+
+  <header class="mast" id="mast">
+    <div class="wrap mast__in">
+      <a class="wordmark" href="#top"><span class="brand-dash">Dash</span><span class="brand-world">World</span></a>
+      <nav class="mast__nav" aria-label="Sections">
+        <a href="#abstract" data-nav="abstract">Abstract</a>
+        <a href="#benchmark" data-nav="benchmark">Benchmark</a>
+        <a href="#construction" data-nav="construction">Construction</a>
+        <a href="#findings" data-nav="findings">Findings</a>
+        <a href="#coverage" data-nav="coverage">Dashboards</a>
+        <a href="#citation" data-nav="citation">Citation</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6 9.3A5.4 5.4 0 1 1 6.7 3.4a4.3 4.3 0 0 0 5.9 5.9Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="progress" aria-hidden="true"><span class="progress__bar" id="progressbar"></span></div>
+  </header>
+
+  <main id="top" tabindex="-1">
+
+    <!-- ============================== HERO ============================== -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero__grid">
+        <div class="hero__main">
+          <h1 class="logotype" id="hero-title"><span class="brand-dash">Dash</span><span class="brand-world">World</span></h1>
+          <p class="hero__sub">Benchmarking visual world modeling on dashboards</p>
+          <p class="hero__standfirst">Can a model predict what a dashboard interaction will change &mdash; and what must stay the same &mdash; before it happens? DashWorld measures whether today&rsquo;s vision-language models and image editors can serve as that world model.</p>
+          <p class="hero__result">Models pick the right outcome up to 98.6% of the time, but describe at most 53.2% of what changes; the best image editor draws 53.9%.</p>
+          <div class="hero__actions">
+            <span class="btn btn--ghost btn--soon">Code &amp; data &mdash; soon</span>
+            <a class="btn btn--solid" href="#citation">BibTeX&nbsp;&darr;</a>
+          </div>
+          <p class="hero__authors">Amirhossein Dabiriaghdam, Amirhossein Abaskohi, Mir Rayat Imtiaz Hossain, Adyesha Singhdeo, Lele Wang, Giuseppe Carenini</p>
+          <p class="hero__affil mono">University of British Columbia</p>
+        </div>
+
+        <aside class="hero__spec" aria-label="DashWorld at a glance">
+          <p class="hero__spec-head mono">At a glance</p>
+          <dl>
+            <div class="specrow"><dt>Real dashboards</dt><dd>188</dd></div>
+            <div class="specrow"><dt>Languages</dt><dd>12</dd></div>
+            <div class="specrow"><dt>Recorded transitions</dt><dd>2,410</dd></div>
+            <div class="specrow"><dt>Tasks</dt><dd>5</dd></div>
+            <div class="specrow"><dt>Evaluation instances</dt><dd>1,200</dd></div>
+          </dl>
+          <p class="hero__spec-foot mono">Tableau Public · 1280&times;720 · six domains</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== ANATOMY (interactive) ============================== -->
+    <div class="wrap figwrap anatomy-lead">
+      <div class="anatomy" id="anatomy">
+        <div class="anatomy__head">
+          <p class="mono anatomy__label">Anatomy of a transition</p>
+          <button class="btn btn--solid btn--large" id="anatomy-toggle" type="button" aria-pressed="false">Click &ldquo;West&rdquo;</button>
+        </div>
+        <p class="anatomy__hint">Predict what clicking <b>&ldquo;West&rdquo;</b> changes, or just click it to replay the recorded transition. Hover or tap a state for its values; zoom with <b>+</b>/<b>&minus;</b>.</p>
+        <div class="anatomy__body">
+          <div class="anatomy__shot" data-state="before">
+            <div class="viz">
+              <div class="viz__toolbar">
+                <p class="viz__cap">Select a region</p>
+                <div class="viz__radios" role="group" aria-label="Region filter (All and West replay the recorded transition)">
+                  <button class="radio-btn is-checked" data-anatomy-region="all" type="button" aria-pressed="true"><span class="radio-btn__dot"></span><span class="radio-btn__label">All</span></button>
+                  <button class="radio-btn is-suggested" data-anatomy-region="west" type="button" aria-pressed="false"><span class="radio-btn__dot"></span><span class="radio-btn__label">West</span></button>
+                  <span class="radio-btn is-static" aria-disabled="true"><span class="radio-btn__dot"></span><span class="radio-btn__label">Central</span></span>
+                  <span class="radio-btn is-static" aria-disabled="true"><span class="radio-btn__dot"></span><span class="radio-btn__label">South</span></span>
+                  <span class="radio-btn is-static" aria-disabled="true"><span class="radio-btn__dot"></span><span class="radio-btn__label">East</span></span>
+                </div>
+              </div>
+              <div class="viz__value">
+                <span class="viz__value-cap">Sales</span>
+                <strong id="anatomy-value">$2,297,201</strong>
+              </div>
+              <div class="viz__mapwrap">
+                <div class="viz__controls">
+                  <button class="viz__ctl" id="zoom-in" type="button" aria-label="Zoom the map in">+</button>
+                  <button class="viz__ctl" id="zoom-out" type="button" aria-label="Zoom the map out">&minus;</button>
+                  <button class="viz__ctl" id="zoom-home" type="button" aria-label="Reset the map zoom">&#8962;</button>
+                </div>
+                <div class="viz__tip" id="viz-tip" hidden aria-hidden="true">
+                  <span class="viz__tip-k">Country</span><b class="viz__tip-v">United States</b>
+                  <span class="viz__tip-k">State</span><b class="viz__tip-v" id="tip-state"></b>
+                  <span class="viz__tip-k">Region</span><b class="viz__tip-v" id="tip-region"></b>
+                  <span class="viz__tip-k">Region filter</span><b class="viz__tip-v" id="tip-filter"></b>
+                </div>
+                <div class="usmap-host" id="usmap-host"><noscript><img class="usmap-fallback" src="assets/usmap.svg" alt="Map of the United States." width="959" height="560"></noscript></div>
+              </div>
+            </div>
+          </div>
+          <div class="anatomy__side">
+            <div class="predict" id="predict">
+              <p class="mono predict__q">Predict first</p>
+              <p class="predict__text">Clicking &ldquo;West&rdquo; will change&hellip;</p>
+              <button type="button" class="predict__opt" aria-pressed="false">A. only the West radio button</button>
+              <button type="button" class="predict__opt" aria-pressed="false">B. the radio buttons and the sales total</button>
+              <button type="button" class="predict__opt" aria-pressed="false" data-correct="true">C. the radio buttons, the map and the sales total</button>
+              <button type="button" class="predict__opt" aria-pressed="false">D. every chart, including Central, South and East</button>
+              <p class="predict__result" id="predict-result" aria-live="polite"></p>
+            </div>
+            <ul class="anatomy__legend">
+              <li><span class="key key--direct"></span><span><b class="mono">direct</b> &mdash; the filter clears &ldquo;All&rdquo; and checks &ldquo;West&rdquo;</span></li>
+              <li><span class="key key--prop"></span><span><b class="mono">propagated</b> &mdash; the map and the sales value follow</span></li>
+              <li><span class="key key--keep"></span><span><b class="mono">preserved</b> &mdash; Central, South and East stay unchanged</span></li>
+            </ul>
+            <p class="anatomy__scoring">In DashWorld, direct and propagated changes are scored as <i>change facts</i>; content that must stay the same, as <i>preservation facts</i>.</p>
+            <p class="anatomy__status" id="anatomy-status" aria-live="polite">Before the interaction: every region is selected; sales total $2,297,201.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== ABSTRACT ============================== -->
+    <section class="section wrap" id="abstract" aria-labelledby="abstract-title">
+      <div class="sechead">
+        <span class="mono sechead__idx">01</span>
+        <h2 class="sechead__title" id="abstract-title">Abstract</h2>
+      </div>
+
+      <div class="abstract">
+        <p class="abstract__text">Interactive dashboards are critical for data analysis in healthcare,
+          business, and other domains. To collaborate effectively in this setting, an AI model must do
+          more than understand what a dashboard currently shows: it must predict the visual
+          consequences of an interaction &mdash; such as filtering, selection, or navigation &mdash;
+          before observing its outcome. In essence, it needs a reliable world model of the dashboard,
+          allowing it to plan and evaluate candidate interactions without executing them. Yet whether
+          recent vision-language models and instruction-based image editing models can serve as such
+          world models remains largely unexplored.</p>
+        <p class="abstract__text">To investigate this capability, we introduce DashWorld, a benchmark
+          comprising 188 real-world dashboards across six categories and 12 languages. DashWorld
+          includes five complementary tasks that require models to select, generate, or describe either
+          the outcome of an interaction or the action behind an observed transition. Experiments on
+          open- and closed-source VLMs and image-editing models indicate that recognizing the outcome
+          of an interaction is far easier than predicting it &mdash; and establish DashWorld as a
+          benchmark for advancing interactive dashboard understanding and visual world modeling.</p>
+      </div>
+
+      <ol class="contrib">
+        <li class="contrib__item">
+          <span class="mono contrib__num">I</span>
+          <p><b>DashWorld</b>, a benchmark of real-world, multilingual dashboards for evaluating
+            interaction dynamics across five complementary tasks.</p>
+        </li>
+        <li class="contrib__item">
+          <span class="mono contrib__num">II</span>
+          <p>A human- and agent-driven <b>transition collection framework</b> and an agentic
+            question-generation pipeline that combines targeted evidence collection with ambiguity
+            and shortcut checks.</p>
+        </li>
+        <li class="contrib__item">
+          <span class="mono contrib__num">III</span>
+          <p>An evaluation of <b>22 vision-language models</b> (33 configurations) and
+            <b>29 image-editing configurations</b> on visual and textual state prediction and action
+            inference, including analysis across dashboard languages.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============================== BENCHMARK ============================== -->
+    <section class="section wrap" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="sechead">
+        <span class="mono sechead__idx">02</span>
+        <h2 class="sechead__title" id="benchmark-title">The benchmark</h2>
+      </div>
+
+      <p class="lede">188 dashboards from Tableau Public &mdash; business, environment, time series,
+        learning, maps, and health &mdash; in twelve languages, captured at 1280&times;720 with human
+        interaction. Each task asks about one recorded transition: what the interaction did, or what
+        the dashboard did in response.</p>
+
+      <!-- ============================== TEASER ============================== -->
+      <div class="figwrap figwrap--lead figwrap--inset">
+      <figure class="fig" id="fig-teaser">
+        <a class="fig__zoom" href="assets/fig01-teaser.webp" data-caption="One recorded transition across the five DashWorld tasks.">
+          <img src="assets/fig01-teaser.webp" loading="lazy" decoding="async"
+               srcset="assets/fig01-teaser-1200.webp 1200w, assets/fig01-teaser.webp 2000w"
+               sizes="min(798px, calc(100vw - 2 * clamp(20px, 4.5vw, 52px) - 2px))" width="2000" height="1887"
+               alt="Teaser: clicking the West radio button on a sales dashboard filters a map. Five task panels show Pick the Future, Pick the Action, Describe the Future, Describe the Action and Render the Future.">
+        <span class="mono figcap__hint">Zoom</span></a>
+        <figcaption class="figcap">
+          <span class="mono figcap__label">Fig.&nbsp;01</span>
+          <p>One recorded transition, five tasks. Clicking &ldquo;West&rdquo; filters a sales map: the
+            change is <b class="c-direct">direct</b> at the filter, <b class="c-indirect">propagates</b>
+            to the map and the value, and leaves other regions <b class="c-preserved">unchanged</b>.
+            Two tasks choose among four options; two describe the transition in text; one renders the
+            next state.</p>
+        </figcaption>
+      </figure>
+    </div>
+
+      <ol class="tasks" aria-label="The five tasks">
+        <li class="task">
+          <span class="mono task__idx">01</span>
+          <div class="task__body">
+            <h3>Pick the Future</h3>
+            <p>Given the initial state and an action, choose the resulting screenshot among four
+              candidates drawn from recorded dashboard states.</p>
+          </div>
+          <div class="task__diagram" aria-hidden="true"><svg viewBox="0 0 240 64" role="presentation" focusable="false"><g fill="none" stroke="currentColor"><rect x="12" y="14" width="44" height="30" stroke-width="1.3"/><line x1="12" y1="22" x2="56" y2="22" stroke-width="1" stroke-opacity=".45"/><line x1="18" y1="28" x2="48" y2="28" stroke-width="1" stroke-opacity=".35"/><line x1="18" y1="34" x2="40" y2="34" stroke-width="1" stroke-opacity=".35"/></g><text x="34" y="58" text-anchor="middle">I⁻</text><rect x="66" y="21" width="18" height="16" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.2"/><text x="75" y="32.5" text-anchor="middle" class="dgm-ink">a</text><text x="75" y="58" text-anchor="middle">a</text><path d="M90 29 H106 M101 25.5 L106 29 L101 32.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".7"/><rect x="108" y="14" width="22" height="30" fill="none" stroke-width="1.1" stroke-opacity=".45"/><line x1="113" y1="24" x2="125" y2="24" stroke-width="1" stroke-opacity=".3"/><line x1="113" y1="30" x2="121" y2="30" stroke-width="1" stroke-opacity=".3"/><rect x="132" y="14" width="22" height="30" fill="none" style="stroke: var(--ink)" stroke-width="1.6"/><line x1="137" y1="24" x2="149" y2="24" stroke-width="1" stroke-opacity=".3"/><line x1="137" y1="30" x2="145" y2="30" stroke-width="1" stroke-opacity=".3"/><path d="M136 19 L139 23 L145 16.5" fill="none" style="stroke: var(--ink)" stroke-width="1.5"/><rect x="156" y="14" width="22" height="30" fill="none" stroke-width="1.1" stroke-opacity=".45"/><line x1="161" y1="24" x2="173" y2="24" stroke-width="1" stroke-opacity=".3"/><line x1="161" y1="30" x2="169" y2="30" stroke-width="1" stroke-opacity=".3"/><rect x="180" y="14" width="22" height="30" fill="none" stroke-width="1.1" stroke-opacity=".45"/><line x1="185" y1="24" x2="197" y2="24" stroke-width="1" stroke-opacity=".3"/><line x1="185" y1="30" x2="193" y2="30" stroke-width="1" stroke-opacity=".3"/><text x="150" y="58" text-anchor="middle">I⁺ — 1 of 4</text></svg></div>
+          <div class="task__meta mono"><span class="task__count">71 instances</span><span class="tag">multiple choice</span></div>
+        </li>
+        <li class="task">
+          <span class="mono task__idx">02</span>
+          <div class="task__body">
+            <h3>Pick the Action</h3>
+            <p>Given the state before and after, choose the action or action sequence responsible
+              among four candidates.</p>
+          </div>
+          <div class="task__diagram" aria-hidden="true"><svg viewBox="0 0 240 64" role="presentation" focusable="false"><g fill="none" stroke="currentColor"><rect x="12" y="14" width="38" height="30" stroke-width="1.3"/><line x1="12" y1="22" x2="50" y2="22" stroke-width="1" stroke-opacity=".45"/><line x1="18" y1="28" x2="42" y2="28" stroke-width="1" stroke-opacity=".35"/><line x1="18" y1="34" x2="34" y2="34" stroke-width="1" stroke-opacity=".35"/></g><text x="31" y="58" text-anchor="middle">I⁻</text><g fill="none" stroke="currentColor"><rect x="54" y="14" width="38" height="30" stroke-width="1.3"/><line x1="54" y1="22" x2="92" y2="22" stroke-width="1" stroke-opacity=".45"/><line x1="60" y1="28" x2="84" y2="28" stroke-width="1" stroke-opacity=".35"/><line x1="60" y1="34" x2="76" y2="34" stroke-width="1" stroke-opacity=".35"/></g><text x="73" y="58" text-anchor="middle">I⁺</text><path d="M96 29 H106 M101 25.5 L106 29 L101 32.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".7"/><rect x="108" y="14" width="20" height="9" fill="none" stroke-width="1.1" stroke-opacity=".45"/><rect x="132" y="14" width="20" height="9" fill="none" stroke-width="1.1" stroke-opacity=".45"/><rect x="108" y="28" width="20" height="9" fill="none" stroke-width="1.1" stroke-opacity=".45"/><rect x="132" y="28" width="20" height="9" fill="none" style="stroke: var(--ink)" stroke-width="1.5"/><path d="M135 32.5 L137.5 36 L143 30" fill="none" style="stroke: var(--ink)" stroke-width="1.4"/><text x="130" y="58" text-anchor="middle">action — 1 of 4</text></svg></div>
+          <div class="task__meta mono"><span class="task__count">475 instances</span><span class="tag">multiple choice</span></div>
+        </li>
+        <li class="task">
+          <span class="mono task__idx">03</span>
+          <div class="task__body">
+            <h3>Render the Future</h3>
+            <p>Given the initial state and an action, generate the resulting screenshot. Judged on
+              satisfied change facts and on preserved unaffected content.</p>
+          </div>
+          <div class="task__diagram" aria-hidden="true"><svg viewBox="0 0 240 64" role="presentation" focusable="false"><defs><pattern id="hatchR" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1"/></pattern></defs><g fill="none" stroke="currentColor"><rect x="12" y="14" width="44" height="30" stroke-width="1.3"/><line x1="12" y1="22" x2="56" y2="22" stroke-width="1" stroke-opacity=".45"/><line x1="18" y1="28" x2="48" y2="28" stroke-width="1" stroke-opacity=".35"/><line x1="18" y1="34" x2="40" y2="34" stroke-width="1" stroke-opacity=".35"/></g><text x="34" y="58" text-anchor="middle">I⁻</text><rect x="66" y="21" width="18" height="16" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.2"/><text x="75" y="32.5" text-anchor="middle" class="dgm-ink">a</text><text x="75" y="58" text-anchor="middle">a</text><path d="M90 29 H106 M101 25.5 L106 29 L101 32.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".7"/><rect x="108" y="12" width="46" height="34" fill="url(#hatchR)" fill-opacity="0.15" style="stroke: var(--ink)" stroke-width="1.6"/><text x="130" y="58" text-anchor="middle">Î⁺</text></svg></div>
+          <div class="task__meta mono"><span class="task__count">218 instances</span><span class="tag tag--gen">generative</span></div>
+        </li>
+        <li class="task">
+          <span class="mono task__idx">04</span>
+          <div class="task__body">
+            <h3>Describe the Future</h3>
+            <p>Given the initial state and an action, describe the resulting state in free-form
+              text &mdash; without candidate outcomes to choose from.</p>
+          </div>
+          <div class="task__diagram" aria-hidden="true"><svg viewBox="0 0 240 64" role="presentation" focusable="false"><g fill="none" stroke="currentColor"><rect x="12" y="14" width="44" height="30" stroke-width="1.3"/><line x1="12" y1="22" x2="56" y2="22" stroke-width="1" stroke-opacity=".45"/><line x1="18" y1="28" x2="48" y2="28" stroke-width="1" stroke-opacity=".35"/><line x1="18" y1="34" x2="40" y2="34" stroke-width="1" stroke-opacity=".35"/></g><text x="34" y="58" text-anchor="middle">I⁻</text><rect x="66" y="21" width="18" height="16" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.2"/><text x="75" y="32.5" text-anchor="middle" class="dgm-ink">a</text><text x="75" y="58" text-anchor="middle">a</text><path d="M90 29 H106 M101 25.5 L106 29 L101 32.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".7"/><line x1="108" y1="14.0" x2="164" y2="14.0" stroke="currentColor" stroke-width="1.4" stroke-opacity=".85" stroke-linecap="round"/><line x1="108" y1="21.5" x2="154" y2="21.5" stroke="currentColor" stroke-width="1.4" stroke-opacity=".4" stroke-linecap="round"/><line x1="108" y1="29.0" x2="164" y2="29.0" stroke="currentColor" stroke-width="1.4" stroke-opacity=".4" stroke-linecap="round"/><line x1="108" y1="36.5" x2="138" y2="36.5" stroke="currentColor" stroke-width="1.4" stroke-opacity=".4" stroke-linecap="round"/><text x="130" y="58" text-anchor="middle">text</text></svg></div>
+          <div class="task__meta mono"><span class="task__count">218 instances</span><span class="tag">free-form</span></div>
+        </li>
+        <li class="task">
+          <span class="mono task__idx">05</span>
+          <div class="task__body">
+            <h3>Describe the Action</h3>
+            <p>Given the state before and after, describe the action responsible in free-form text.
+              Different but valid actions count as accepted alternatives.</p>
+          </div>
+          <div class="task__diagram" aria-hidden="true"><svg viewBox="0 0 240 64" role="presentation" focusable="false"><g fill="none" stroke="currentColor"><rect x="12" y="14" width="38" height="30" stroke-width="1.3"/><line x1="12" y1="22" x2="50" y2="22" stroke-width="1" stroke-opacity=".45"/><line x1="18" y1="28" x2="42" y2="28" stroke-width="1" stroke-opacity=".35"/><line x1="18" y1="34" x2="34" y2="34" stroke-width="1" stroke-opacity=".35"/></g><text x="31" y="58" text-anchor="middle">I⁻</text><g fill="none" stroke="currentColor"><rect x="54" y="14" width="38" height="30" stroke-width="1.3"/><line x1="54" y1="22" x2="92" y2="22" stroke-width="1" stroke-opacity=".45"/><line x1="60" y1="28" x2="84" y2="28" stroke-width="1" stroke-opacity=".35"/><line x1="60" y1="34" x2="76" y2="34" stroke-width="1" stroke-opacity=".35"/></g><text x="73" y="58" text-anchor="middle">I⁺</text><path d="M96 29 H106 M101 25.5 L106 29 L101 32.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".7"/><line x1="108" y1="14.0" x2="158" y2="14.0" stroke="currentColor" stroke-width="1.4" stroke-opacity=".85" stroke-linecap="round"/><line x1="108" y1="21.5" x2="148" y2="21.5" stroke="currentColor" stroke-width="1.4" stroke-opacity=".4" stroke-linecap="round"/><line x1="108" y1="29.0" x2="158" y2="29.0" stroke="currentColor" stroke-width="1.4" stroke-opacity=".4" stroke-linecap="round"/><line x1="108" y1="36.5" x2="136" y2="36.5" stroke="currentColor" stroke-width="1.4" stroke-opacity=".4" stroke-linecap="round"/><text x="128" y="58" text-anchor="middle">text</text></svg></div>
+          <div class="task__meta mono"><span class="task__count">218 instances</span><span class="tag">free-form</span></div>
+        </li>
+      </ol>
+
+      <div class="notes">
+        <p class="notes__item"><span class="mono">Diagnostic</span> Nine no-op transitions, where the
+          action produces no meaningful change, appear in every task and test whether a model invents
+          changes that did not happen.</p>
+        <p class="notes__item"><span class="mono">Shared set</span> The three generative tasks share
+          218 transitions: all 71 Pick-the-Future interactions, plus 147 additional transitions
+          stratified by action type and change magnitude.</p>
+        <p class="notes__item"><span class="mono">Scoring</span> Free-form and rendered outputs are
+          scored against 622 <i>change</i> facts and 396 <i>preservation</i> facts, judged by two decision models (PPLX Decider v1.2 and d3-ultra) that must agree, with Qwen3.5-27B (reasoning on) deciding the rest.</p>
+        <p class="notes__item"><span class="mono">Validation</span> Two blinded human studies of 100 cases each confirm 96.8% of change facts and all preservation facts. Judge verdicts match the final human label on 75.9&ndash;89.7% of Render and Describe-the-Future cases, and on 50.0&ndash;66.7% of Describe-the-Action agreement and plausibility criteria.</p>
+      </div>
+    </section>
+
+    <!-- ============================== CONSTRUCTION ============================== -->
+    <section class="section wrap" id="construction" aria-labelledby="construction-title">
+      <div class="sechead">
+        <span class="mono sechead__idx">03</span>
+        <h2 class="sechead__title" id="construction-title">How it was built</h2>
+      </div>
+
+      <p class="lede">Human collectors recorded 2,410 transitions with a browser-based tool that pairs
+        each clean screenshot with the DOM, accessibility tree, and network responses behind it. An
+        agentic pipeline then turns those records into vetted questions &mdash; and asks a browser
+        agent for new evidence when the recorded material is not enough.</p>
+
+      <div class="split split--facts">
+        <div class="split__text">
+          <h3 class="subtitle">Collection</h3>
+          <p>Each transition is a pair of screenshots, the action or short action sequence between
+            them, and the evidence behind the change: component maps, candidate changed regions, raw
+            input events. Hover interactions wait for their tooltip; delayed visual changes are
+            flagged and retaken. About a quarter of transitions update other views through
+            cross-filtering or linked highlighting &mdash; exactly the propagation the benchmark is
+            built to test.</p>
+        </div>
+        <ul class="facts mono">
+          <li><span>Interactions</span> 2,410 collected &middot; 655 source transitions (618 distinct; the 37 French questions reuse English sources)</li>
+          <li><span>Mix</span> of 2,410: filter 27.4% &middot; select 21.9% &middot; details-on-demand 21.6% &middot; navigate 16.5% &middot; other 12.6%</li>
+          <li><span>Complexity</span> 655 source transitions: 449 one-step &middot; 136 multi-step &middot; 70 hover-only</li>
+          <li><span>Change</span> 4.4% of the screen changes at the median</li>
+        </ul>
+      </div>
+
+      <figure class="fig fig--wide">
+        <a class="fig__zoom fig__zoom--mono" href="assets/fig02-pipeline.webp" data-caption="The agentic question-generation pipeline.">
+          <img src="assets/fig02-pipeline.webp"
+               srcset="assets/fig02-pipeline-1200.webp 1200w, assets/fig02-pipeline.webp 2600w"
+               sizes="min(1134px, calc(100vw - 2 * clamp(20px, 4.5vw, 52px) - 2px))" width="2600" height="1063" loading="lazy"
+               alt="Pipeline diagram: recorded sessions feed transition mining, a proposer agent (GPT-6.1 Sol), a collector agent (Claude Haiku 5.5), critic and adversarial screening agents, and a revision loop ending in the DashWorld benchmark.">
+        <span class="mono figcap__hint">Zoom</span></a>
+        <figcaption class="figcap">
+          <span class="mono figcap__label">Fig.&nbsp;02</span>
+          <p>The agentic question-generation pipeline. A proposer writes questions and may request
+            evidence; a collector agent replays the start state and performs the requested action;
+            a critic checks ambiguity, answerability and distractor quality; adversarial shortcut
+            tests flag leakage. Each dashboard gets up to three proposal rounds.</p>
+        </figcaption>
+      </figure>
+
+      <div class="split split--facts">
+        <div class="split__text">
+          <h3 class="subtitle">What the questions are made of</h3>
+          <p>The pipeline drafts 598 multiple-choice questions (543, plus 18 no-op and 37 French counterparts); manual review removes 52 ambiguous, flawed or shortcut-prone ones. Free-form and rendered outputs are scored against 622 change facts &mdash; 233 exact and 389 trend (the component and direction are predictable, but the value depends on hidden data) &mdash; plus 396 preservation facts.</p>
+        </div>
+        <ul class="facts mono">
+          <li><span>Answers</span> 4-option multiple choice &middot; free-form judged by facts</li>
+          <li><span>Judges</span> PPLX Decider v1.2 + d3-ultra &middot; Qwen3.5-27B tie-breaker</li>
+          <li><span>Screening</span> uncertainty and shortcut ablations</li>
+          <li><span>Review</span> 52 of 598 questions removed</li>
+        </ul>
+      </div>
+
+      <figure class="funnel" aria-labelledby="funnel-cap">
+        <div class="funnel__steps">
+          <div><strong class="funnel__num">2,410</strong><span class="mono">recorded transitions</span></div>
+          <span class="funnel__arrow" aria-hidden="true"></span>
+          <div><strong class="funnel__num">655</strong><span class="mono">source transitions used</span></div>
+          <span class="funnel__arrow" aria-hidden="true"></span>
+          <div><strong class="funnel__num">598</strong><span class="mono">questions drafted</span></div>
+          <span class="funnel__arrow" aria-hidden="true"></span>
+          <div><strong class="funnel__num">546</strong><span class="mono">multiple-choice kept</span></div>
+          <span class="funnel__arrow" aria-hidden="true"></span>
+          <div><strong class="funnel__num">1,200</strong><span class="mono">evaluation instances</span></div>
+        </div>
+        <figcaption id="funnel-cap" class="figcap">
+          <p>From recordings to the benchmark. The 1,200 instances are the 546 multiple-choice questions plus 654 free-form and rendered instances (218 shared transitions &times; 3 tasks).</p>
+        </figcaption>
+      </figure>
+
+      <figure class="fig fig--wide fig--glance">
+        <div class="figplate" tabindex="0">
+          <div class="glance">
+            <div class="gpanel">
+              <p class="gpanel__title"><span class="mono">(a)</span> Collection categories</p>
+              <div class="gpanel__donut"><svg viewBox='0 0 140 140' role='img' aria-label='The 188 dashboards by category: Maps 48, Business 46, Time series 38, Environment 28, Learning 16, Health 12.'><circle cx="70" cy="70" r="52" fill="none" stroke="#16181C" stroke-width="18" stroke-dasharray="80.4 246.3" stroke-dashoffset="-0.0" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#3E444B" stroke-width="18" stroke-dasharray="76.9 249.8" stroke-dashoffset="-83.4" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#5A6067" stroke-width="18" stroke-dasharray="63.0 263.7" stroke-dashoffset="-163.4" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#7A8087" stroke-width="18" stroke-dasharray="45.7 281.1" stroke-dashoffset="-229.4" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#9AA0A6" stroke-width="18" stroke-dasharray="24.8 301.9" stroke-dashoffset="-278.1" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#C9C5BB" stroke-width="18" stroke-dasharray="17.9 308.9" stroke-dashoffset="-305.9" transform="rotate(-90 70 70)"/><text x='70' y='68' text-anchor='middle' style='font-family: var(--sans); font-size: 26px; font-weight: 600; fill: #16181C'>188</text><text x='70' y='84' text-anchor='middle' style='font-family: var(--mono); font-size: 10px; letter-spacing: .06em; fill: #6B7076'>DASHBOARDS</text></svg></div>
+              <ul class="glegend"><li><span class="sw" style="--swatch-grey:#16181C"></span>Maps<b class="mono">48</b></li><li><span class="sw" style="--swatch-grey:#3E444B"></span>Business<b class="mono">46</b></li><li><span class="sw" style="--swatch-grey:#5A6067"></span>Time Series<b class="mono">38</b></li><li><span class="sw" style="--swatch-grey:#7A8087"></span>Environment<b class="mono">28</b></li><li><span class="sw" style="--swatch-grey:#9AA0A6"></span>Learning<b class="mono">16</b></li><li><span class="sw" style="--swatch-grey:#C9C5BB"></span>Health<b class="mono">12</b></li></ul>
+            </div>
+            <div class="gpanel">
+              <p class="gpanel__title"><span class="mono">(b)</span> 12 languages</p>
+              <ul class="glangs"><li><span>English</span><span class="gb"><i style="--w:95.0%"></i></span><b class="mono">95</b></li><li><span>French</span><span class="gb"><i style="--w:13.0%"></i></span><b class="mono">13</b></li><li><span>Portuguese</span><span class="gb"><i style="--w:11.0%"></i></span><b class="mono">11</b></li><li><span>Chinese (TW)</span><span class="gb"><i style="--w:10.0%"></i></span><b class="mono">10</b></li><li><span>Korean</span><span class="gb"><i style="--w:10.0%"></i></span><b class="mono">10</b></li><li><span>German</span><span class="gb"><i style="--w:9.0%"></i></span><b class="mono">9</b></li><li><span>Italian</span><span class="gb"><i style="--w:8.0%"></i></span><b class="mono">8</b></li><li><span>Thai</span><span class="gb"><i style="--w:7.0%"></i></span><b class="mono">7</b></li><li><span>Russian</span><span class="gb"><i style="--w:7.0%"></i></span><b class="mono">7</b></li><li><span>Japanese</span><span class="gb"><i style="--w:7.0%"></i></span><b class="mono">7</b></li><li><span>Spanish</span><span class="gb"><i style="--w:7.0%"></i></span><b class="mono">7</b></li><li><span>Arabic</span><span class="gb"><i style="--w:4.0%"></i></span><b class="mono">4</b></li></ul>
+              <div class="gaxis"><span></span><span class="gaxis__ticks"><i>0</i><i>50</i><i>100</i></span><span></span></div>
+              <p class="gpanel__note">Dashboards per language.</p>
+            </div>
+            <div class="gpanel">
+              <p class="gpanel__title"><span class="mono">(c)</span> Tasks: 1,200 instances</p>
+              <ul class="gtasks"><li><span>Pick the Future<span class="gdl mono">48 D &middot; 9 L</span></span><span class="gb"><i class="gb--solid" style="--w:14.2%"></i></span><b class="mono">71</b></li><li><span>Pick the Action<span class="gdl mono">186 D &middot; 12 L</span></span><span class="gb"><i class="gb--solid" style="--w:95.0%"></i></span><b class="mono">475</b></li><li><span>Render the Future</span><span class="gb"><i class="gb--hollow" style="--w:43.6%"></i></span><b class="mono">218</b></li><li><span>Describe the Future</span><span class="gb"><i class="gb--hollow" style="--w:43.6%"></i></span><b class="mono">218</b></li><li><span>Describe the Action</span><span class="gb"><i class="gb--hollow" style="--w:43.6%"></i></span><b class="mono">218</b></li></ul>
+              <div class="gaxis"><span></span><span class="gaxis__ticks"><i>0</i><i>250</i><i>500</i></span><span></span></div>
+              <p class="gpanel__note">Solid bars: 546 multiple-choice instances. Hollow bars: 654 free-form or generative; the three generative tasks share 218 transitions (114 D &middot; 11 L).</p>
+            </div>
+            <div class="gpanel">
+              <p class="gpanel__title"><span class="mono">(d)</span> Change size &amp; steps</p>
+              <svg viewBox='0 0 240 100' role='img' aria-label='Changed screen area (%) across the 209 shared non-diagnostic transitions, 0 to 120; the largest group, 73 of 209, changes 1 to 5 percent of the screen.'><rect x="24.0" y="83.9" width="23.4" height="2.1" fill="#16181C" opacity=".85"/><text x="35.7" y="80.9" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">3</text><text x="35.7" y="96.0" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; letter-spacing: -.45px; fill: #6B7076">&lt;0.1</text><rect x="55.5" y="61.5" width="23.4" height="24.5" fill="#16181C" opacity=".85"/><text x="67.2" y="58.5" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">35</text><text x="67.2" y="96.0" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; letter-spacing: -.45px; fill: #6B7076">0.1–1</text><rect x="86.9" y="34.9" width="23.4" height="51.1" fill="#16181C" opacity=".85"/><text x="98.6" y="31.9" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">73</text><text x="98.6" y="96.0" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; letter-spacing: -.45px; fill: #6B7076">1–5</text><rect x="118.3" y="61.5" width="23.4" height="24.5" fill="#16181C" opacity=".85"/><text x="130.0" y="58.5" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">35</text><text x="130.0" y="96.0" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; letter-spacing: -.45px; fill: #6B7076">5–10</text><rect x="149.8" y="58.0" width="23.4" height="28.0" fill="#16181C" opacity=".85"/><text x="161.5" y="55.0" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">40</text><text x="161.5" y="96.0" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; letter-spacing: -.45px; fill: #6B7076">10–20</text><rect x="181.2" y="73.4" width="23.4" height="12.6" fill="#16181C" opacity=".85"/><text x="192.9" y="70.4" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">18</text><text x="192.9" y="96.0" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; letter-spacing: -.45px; fill: #6B7076">20–40</text><rect x="212.7" y="82.5" width="23.4" height="3.5" fill="#16181C" opacity=".85"/><text x="224.4" y="79.5" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">5</text><text x="224.4" y="96.0" text-anchor="middle" style="font-family: var(--mono); font-size: 11px; letter-spacing: -.45px; fill: #6B7076">>40</text><text x="18" y="89.0" text-anchor="end" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">0</text><text x="18" y="47.0" text-anchor="end" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">60</text><text x="18" y="9.0" text-anchor="end" style="font-family: var(--mono); font-size: 11px; fill: #6B7076">120</text><line x1="20.5" y1="1.5" x2="20.5" y2="86" stroke="#CFCBC0" stroke-width="0.8"/></svg>
+              <div class="sr-only"><table>
+                <caption>Changed screen area in the 209 shared non-diagnostic transitions</caption>
+                <thead><tr><th scope="col">Changed area (%)</th><th scope="col">Transitions</th></tr></thead>
+                <tbody>
+                  <tr><td>&lt;0.1</td><td>3</td></tr>
+                  <tr><td>0.1&ndash;1</td><td>35</td></tr>
+                  <tr><td>1&ndash;5</td><td>73</td></tr>
+                  <tr><td>5&ndash;10</td><td>35</td></tr>
+                  <tr><td>10&ndash;20</td><td>40</td></tr>
+                  <tr><td>20&ndash;40</td><td>18</td></tr>
+                  <tr><td>&gt;40</td><td>5</td></tr>
+                </tbody>
+              </table></div>
+              <p class="gpanel__note">Transitions (of 209) by changed screen area (%), across the shared non-diagnostic set. Of 2,410 recorded, 655 are used: 449 one-step, 136 multi-step, 70 hover-only.</p>
+            </div>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          <span class="mono figcap__label">Fig.&nbsp;03</span>
+          <p>DashWorld at a glance: the 188 dashboards by category and language, the 1,200 evaluation
+            instances across tasks (D, dashboards; L, languages), the share of the screen that changes in the shared transitions, and the interaction steps of the source transitions used.</p>
+        </figcaption>
+      </figure>    </section>
+
+    <!-- ============================== FINDINGS ============================== -->
+    <section id="findings" class="section" aria-labelledby="findings-title">
+      <div class="wrap sechead">
+        <span class="mono sechead__idx">04</span>
+        <h2 class="sechead__title" id="findings-title">Findings</h2>
+      </div>
+
+      <div class="band" role="group" aria-label="Key finding">
+        <div class="wrap band__grid">
+          <p class="mono band__kicker">Choosing is not describing</p>
+          <p class="band__quote">Recognizing the outcome of an interaction is far easier than predicting it.</p>
+          <div class="band__stats">
+            <div class="band__stat">
+              <span class="band__num">98.6<span class="band__unit">%</span></span>
+              <p>Pick-the-Future accuracy for GPT-6.1 Terra without reasoning &mdash; tied for best.</p>
+            </div>
+            <span class="band__arrow mono" aria-hidden="true">&rarr;</span>
+            <div class="band__stat">
+              <span class="band__num">25.2<span class="band__unit">%</span></span>
+              <p>of the 622 reference change facts satisfied by the same configuration on Describe the Future.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap findings">
+
+      <div class="split">
+        <figure class="fig fig--side">
+          <a class="fig__zoom fig__zoom--mono" href="assets/fig11-choosing.webp" data-caption="Choosing is not describing: Pick the Action accuracy against Describe-the-Future change-fact satisfaction, for every configuration.">
+            <img src="assets/fig11-choosing.webp"
+                 srcset="assets/fig11-choosing-1200.webp 1200w, assets/fig11-choosing.webp 1600w"
+                 sizes="(max-width: 1080px) calc(100vw - 2 * clamp(20px, 4.5vw, 52px) - 2px), calc((min(100vw, 1240px) - 2 * clamp(20px, 4.5vw, 52px) - clamp(32px, 5vw, 72px)) / 2 - 2px)" width="1600" height="1314" loading="lazy"
+                 alt="Scatter plot: Pick-the-Action accuracy on the x-axis against Describe-the-Future change facts satisfied on the y-axis. Models near ceiling multiple-choice accuracy satisfy only 25-53 percent of facts.">
+          <span class="mono figcap__hint">Zoom</span></a>
+          <figcaption class="figcap">
+            <span class="mono figcap__label">Fig.&nbsp;04</span>
+            <p>Pick-the-Action accuracy against Describe-the-Future fact satisfaction. Arrows show
+              the effect of enabling reasoning. Models near ceiling on multiple choice satisfy only
+              25&ndash;53% of the facts.</p>
+          </figcaption>
+        </figure>
+        <div class="split__text">
+          <h3 class="subtitle">Recognition is not recall</h3>
+          <p>Strong multiple-choice performance does not transfer to free-form prediction. Claude
+            Opus 5.5 satisfies 53.2% of the 622 reference facts, Claude Sonnet 5.5 50.3%, and the
+            best local model, Qwen3.8-27B with reasoning, 41.3%. Exact facts are much easier than
+            data-dependent ones: Opus 5.5 covers 72.5% of exact facts but only 41.6% of trend facts.</p>
+          <p>Errors are mostly omissions, not contradictions: GPT-6.1 Terra and GPT-6 Luna reach
+            93&ndash;98% on both multiple-choice tasks, yet satisfy only 28.0% and 27.0% of the
+            facts &mdash; contradicting 41 and 19, while leaving 407 and 433 insufficiently addressed.</p>
+        </div>
+      </div>
+
+      <div class="split split--rev">
+        <div class="split__text">
+          <h3 class="subtitle">Preservation is not prediction</h3>
+          <p>Raw open-weight editors return the dashboard almost unchanged: 0.8&ndash;6.3% of change
+            facts satisfied, while nine of the 13 keep 94.2&ndash;98.5% of preservation facts (the
+            remaining four, 74.9&ndash;87.6%). The unedited screenshot
+            itself keeps 99.5% of preservation facts while satisfying 0.2% of changes &mdash; and it
+            scores better on PSNR, SSIM and LPIPS than every editor. Preservation is only informative
+            together with change satisfaction, which is why Render is scored with facts, not pixels.</p>
+        </div>
+        <figure class="fig fig--side">
+          <a class="fig__zoom fig__zoom--mono" href="assets/fig12-preserve.webp" data-caption="Preserve vs. predict: preservation facts kept against change facts satisfied, for every editor.">
+            <img src="assets/fig12-preserve.webp"
+                 srcset="assets/fig12-preserve-1200.webp 1200w, assets/fig12-preserve.webp 1400w"
+                 sizes="(max-width: 1080px) calc(100vw - 2 * clamp(20px, 4.5vw, 52px) - 2px), calc((min(100vw, 1240px) - 2 * clamp(20px, 4.5vw, 52px) - clamp(32px, 5vw, 72px)) / 2 - 2px)" width="1400" height="1228" loading="lazy"
+                 alt="Scatter plot of preservation facts kept against change facts satisfied, hosted and local editors separately. Local editors sit in a high-preservation, low-change band; arrows show gains from instruction rewriting.">
+          <span class="mono figcap__hint">Zoom</span></a>
+          <figcaption class="figcap">
+            <span class="mono figcap__label">Fig.&nbsp;05</span>
+            <p>Preservation against change. Raw local editors sit in the high-preservation,
+              low-change band; arrows show the gain from rewriting the action into an explicit edit
+              instruction.</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3 class="subtitle results-title" id="results-table-title">Selected results</h3>
+      <p class="table-note">Configurations without / with reasoning are separate entries, marked
+        <span class="tag tag--n">N</span> and <span class="tag tag--r">R</span>. Sort by any numeric column or by hosting.
+        Bold marks the best value in each column.
+        Complete results for all 33 configurations and all 29 image-editing configurations are under All results at the end of this section.</p>
+
+      <div class="tablewrap" role="region" aria-labelledby="results-table-title" tabindex="0">
+        <table class="rtable" id="rtable">
+          <caption class="sr-only">Accuracy and fact-satisfaction results for selected model configurations.</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-key="model">Configuration</th>
+              <th scope="col" data-key="type" aria-sort="none"><button type="button" class="th-sort">Hosting</button></th>
+              <th scope="col" data-key="ptf" class="num" aria-sort="none"><button type="button" class="th-sort">Pick the Future <span class="unit">%</span></button></th>
+              <th scope="col" data-key="pta" class="num" aria-sort="none"><button type="button" class="th-sort">Pick the Action <span class="unit">%</span></button></th>
+              <th scope="col" data-key="facts" class="num" aria-sort="none"><button type="button" class="th-sort">Change facts satisfied <span class="unit">%</span></button></th>
+              <th scope="col" data-key="valid" class="num" aria-sort="none"><button type="button" class="th-sort">Valid action <span class="unit">%</span></button></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Claude Opus 5.5 <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="97.2">97.2</td><td class="num" data-v="98.3">98.3</td><td class="num" data-v="53.2">53.2</td><td class="num" data-v="94.7">94.7</td></tr>
+            <tr><th scope="row">Claude Sonnet 5.5 <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="95.8">95.8</td><td class="num" data-v="95.6">95.6</td><td class="num" data-v="50.3">50.3</td><td class="num" data-v="84.2">84.2</td></tr>
+            <tr><th scope="row">Claude Haiku 5.5 <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="93.0">93.0</td><td class="num" data-v="94.7">94.7</td><td class="num" data-v="39.7">39.7</td><td class="num" data-v="84.7">84.7</td></tr>
+            <tr><th scope="row">GPT-6.1 Terra <span class="tag tag--n">N</span></th><td class="dim">Hosted</td><td class="num" data-v="98.6">98.6</td><td class="num" data-v="97.7">97.7</td><td class="num" data-v="25.2">25.2</td><td class="num" data-v="97.1">97.1</td></tr>
+            <tr><th scope="row">GPT-6.1 Terra <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="94.4">94.4</td><td class="num" data-v="98.1">98.1</td><td class="num" data-v="28.0">28.0</td><td class="num" data-v="96.2">96.2</td></tr>
+            <tr><th scope="row">GPT-6 Luna <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="93.0">93.0</td><td class="num" data-v="93.5">93.5</td><td class="num" data-v="27.0">27.0</td><td class="num" data-v="95.2">95.2</td></tr>
+            <tr><th scope="row">Gemini 4 Argon <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="94.4">94.4</td><td class="num" data-v="97.9">97.9</td><td class="num" data-v="40.0">40.0</td><td class="num" data-v="78.5">78.5</td></tr>
+            <tr><th scope="row">Gemini 3.8 Flash <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="98.6">98.6</td><td class="num" data-v="95.8">95.8</td><td class="num" data-v="40.7">40.7</td><td class="num" data-v="86.1">86.1</td></tr>
+            <tr><th scope="row">Qwen3.8-27B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="76.1">76.1</td><td class="num" data-v="86.3">86.3</td><td class="num" data-v="29.7">29.7</td><td class="num" data-v="85.2">85.2</td></tr>
+            <tr><th scope="row">Qwen3.8-27B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="90.1">90.1</td><td class="num" data-v="92.6">92.6</td><td class="num" data-v="41.3">41.3</td><td class="num" data-v="91.4">91.4</td></tr>
+            <tr><th scope="row">Qwen3.6-35B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="78.9">78.9</td><td class="num" data-v="76.8">76.8</td><td class="num" data-v="38.9">38.9</td><td class="num" data-v="86.6">86.6</td></tr>
+            <tr><th scope="row">Qwen3.5-9B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="64.8">64.8</td><td class="num" data-v="77.7">77.7</td><td class="num" data-v="23.5">23.5</td><td class="num" data-v="74.2">74.2</td></tr>
+            <tr><th scope="row">Gemma-4 31B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="78.9">78.9</td><td class="num" data-v="83.4">83.4</td><td class="num" data-v="28.9">28.9</td><td class="num" data-v="88.5">88.5</td></tr>
+            <tr><th scope="row">Gemma-4 12B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="53.5">53.5</td><td class="num" data-v="68.4">68.4</td><td class="num" data-v="20.4">20.4</td><td class="num" data-v="57.4">57.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subtitle results-sub">Render the Future</h3>
+      <p class="table-note">Share of the 622 change facts satisfied by each configuration shown, with the initial
+        screenshot returned unchanged as a baseline. The best hosted editor reaches 53.9%; raw open-weight
+        editors stay between 0.8% and 6.3%. The second number is the share of preservation facts kept.</p>
+
+      <div class="bars" aria-hidden="true">
+        <div class="bar-row"><span class="bar-row__name">Qwen Image 3 Pro</span><div class="bar-track"><span class="bar-fill" style="--v:53.9"></span></div><span class="bar-row__val mono">53.9</span><span class="bar-row__pres mono">pres. 89.6%</span></div>
+        <div class="bar-row"><span class="bar-row__name">Nano Banana 2.1</span><div class="bar-track"><span class="bar-fill" style="--v:47.6"></span></div><span class="bar-row__val mono">47.6</span><span class="bar-row__pres mono">pres. 90.4%</span></div>
+        <div class="bar-row"><span class="bar-row__name">FLUX.3 Image</span><div class="bar-track"><span class="bar-fill" style="--v:46.6"></span></div><span class="bar-row__val mono">46.6</span><span class="bar-row__pres mono">pres. 92.9%</span></div>
+        <div class="bar-row"><span class="bar-row__name">Muse Image</span><div class="bar-track"><span class="bar-fill" style="--v:33.1"></span></div><span class="bar-row__val mono">33.1</span><span class="bar-row__pres mono">pres. 87.1%</span></div>
+        <div class="bar-row"><span class="bar-row__name">Seedream 5.0 Pro</span><div class="bar-track"><span class="bar-fill" style="--v:26.1"></span></div><span class="bar-row__val mono">26.1</span><span class="bar-row__pres mono">pres. 90.6%</span></div>
+        <div class="bar-row"><span class="bar-row__name">GPT Image 2.6 Sunburst</span><div class="bar-track"><span class="bar-fill" style="--v:24.9"></span></div><span class="bar-row__val mono">24.9</span><span class="bar-row__pres mono">pres. 93.9%</span></div>
+        <div class="bar-row"><span class="bar-row__name">MAI Image 2.6</span><div class="bar-track"><span class="bar-fill" style="--v:21.4"></span></div><span class="bar-row__val mono">21.4</span><span class="bar-row__pres mono">pres. 94.4%</span></div>
+        <div class="bar-row"><span class="bar-row__name">FLUX.3 Klein &middot; instruction rewritten</span><div class="bar-track"><span class="bar-fill bar-fill--alt" style="--v:19.3"></span></div><span class="bar-row__val mono">19.3</span><span class="bar-row__pres mono">pres. 89.4%</span></div>
+        <div class="bar-row"><span class="bar-row__name">FLUX.2 Dev</span><div class="bar-track"><span class="bar-fill bar-fill--alt" style="--v:3.4"></span></div><span class="bar-row__val mono">3.4</span><span class="bar-row__pres mono">pres. 87.6%</span></div>
+        <div class="bar-row"><span class="bar-row__name">FLUX.3 Klein &middot; raw action</span><div class="bar-track"><span class="bar-fill bar-fill--alt" style="--v:2.2"></span></div><span class="bar-row__val mono">2.2</span><span class="bar-row__pres mono">pres. 94.2%</span></div>
+        <div class="bar-row bar-row--base"><span class="bar-row__name">Copy input <em>returns the initial screenshot unchanged</em></span><div class="bar-track"><span class="bar-fill bar-fill--base" style="--v:0.2"></span></div><span class="bar-row__val mono">0.2</span><span class="bar-row__pres mono">pres. 99.5%</span></div>
+      </div>
+      <p class="bars__legend mono">
+        <span><i class="swatch swatch--hosted"></i>hosted</span>
+        <span><i class="swatch swatch--local"></i>open-weight</span>
+        <span><i class="swatch swatch--base"></i>baseline</span>
+      </p>
+
+      <div class="sr-only"><table>
+        <caption>Change facts satisfied, by image editor, in percent (622 reference change facts)</caption>
+        <thead><tr><th scope="col">Editor</th><th scope="col">Change facts satisfied</th>
+            <th scope="col">Preservation facts kept</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Qwen Image 3 Pro</th><td>53.9</td><td>89.6</td></tr>
+          <tr><th scope="row">Nano Banana 2.1</th><td>47.6</td><td>90.4</td></tr>
+          <tr><th scope="row">FLUX.3 Image</th><td>46.6</td><td>92.9</td></tr>
+          <tr><th scope="row">Muse Image</th><td>33.1</td><td>87.1</td></tr>
+          <tr><th scope="row">Seedream 5.0 Pro</th><td>26.1</td><td>90.6</td></tr>
+          <tr><th scope="row">GPT Image 2.6 Sunburst</th><td>24.9</td><td>93.9</td></tr>
+          <tr><th scope="row">MAI Image 2.6</th><td>21.4</td><td>94.4</td></tr>
+          <tr><th scope="row">FLUX.3 Klein, instruction rewritten</th><td>19.3</td><td>89.4</td></tr>
+          <tr><th scope="row">FLUX.2 Dev</th><td>3.4</td><td>87.6</td></tr>
+          <tr><th scope="row">FLUX.3 Klein, raw action</th><td>2.2</td><td>94.2</td></tr>
+          <tr><th scope="row">Copy input (baseline)</th><td>0.2</td><td>99.5</td></tr>
+        </tbody>
+      </table></div>
+
+      <figure class="fig fig--wide">
+        <a class="fig__zoom" href="assets/fig04-render.webp" data-caption="Render the Future example: before, ground truth, and three editors.">
+          <img src="assets/fig04-render.webp"
+               srcset="assets/fig04-render-1200.webp 1200w, assets/fig04-render.webp 2578w"
+               sizes="min(1134px, calc(100vw - 2 * clamp(20px, 4.5vw, 52px) - 2px))" width="2578" height="736" loading="lazy"
+               alt="Five panels: the before state, the ground-truth after state, Qwen Image 3 Pro (satisfies both change facts), FLUX.3 Klein raw (returns the input), and FLUX.3 Klein rewritten (illegible dropdown).">
+        <span class="mono figcap__hint">Zoom</span></a>
+        <figcaption class="figcap">
+          <span class="mono figcap__label">Fig.&nbsp;06</span>
+          <p>One Render-the-Future item: &ldquo;click the Bar Chart dropdown, then Map Chart&rdquo;.
+            Qwen Image 3 Pro satisfies both change facts; FLUX.3 Klein returns the input unchanged;
+            its rewritten instruction produces a map that is not the U.S. and an illegible
+            dropdown.</p>
+        </figcaption>
+      </figure>
+
+
+      <div class="notes notes--tight">
+        <p class="notes__item"><span class="mono">Actions</span> Models name a valid action for up to
+          97.1% of changed transitions, but step order is the hardest agreement criterion for 28 of
+          the 33 configurations. Claude Opus 5.5 mostly reproduces the recorded action; GPT-6.1 Terra
+          mostly proposes other valid actions.</p>
+        <p class="notes__item"><span class="mono">No-ops</span> Only GPT-6.1 Terra states, for all
+          nine no-op transitions, that nothing changes. Describing the future is where models most
+          often invent change.</p>
+        <div class="notes__item">
+          <span class="mono">Languages</span>
+          <div class="langrange" aria-hidden="true">
+            <svg viewBox="0 0 220 48" role="presentation" focusable="false">
+              <line x1="42.9" y1="24" x2="178.9" y2="24" stroke="currentColor" stroke-width="2" stroke-opacity=".45"/>
+              <line x1="42.9" y1="18" x2="42.9" y2="30" stroke="currentColor" stroke-width="1.2" stroke-opacity=".6"/>
+              <line x1="178.9" y1="18" x2="178.9" y2="30" stroke="currentColor" stroke-width="1.2" stroke-opacity=".6"/>
+              <circle cx="42.9" cy="24" r="3.4" style="fill: var(--ink)"/>
+              <circle cx="77.8" cy="24" r="3.4" style="fill: var(--ink)"/>
+              <circle cx="178.9" cy="24" r="3.4" style="fill: var(--ink)"/>
+              <text x="42.9" y="12" text-anchor="middle">Thai 78.0</text>
+              <text x="178.9" y="12" text-anchor="middle">Japanese 88.1</text>
+              <text x="77.8" y="42" text-anchor="middle">English 80.6</text>
+            </svg>
+          </div>
+          <p class="langnote__cap">Mean Pick-the-Action accuracy over the 33 configurations, 12 languages.
+            On 37 matched English&ndash;French pairs the gap is not significant (87.1% vs. 87.4%).</p>
+        </div>
+        <p class="notes__item"><span class="mono">Reasoning</span> Reasoning helps most when describing: Qwen3.8-27B rises from 29.7% to 41.3% of change facts on Describe the Future, and from 85.2% to 91.4% valid actions on Describe the Action.</p>
+        <p class="notes__item"><span class="mono">Rewriting</span> Rewriting the action as an explicit edit instruction lifts local editors: FLUX.3 Klein from 2.2% to 19.3% of change facts, Qwen Image 2.1 Turbo from 1.1% to 14.0%.</p>
+        <p class="notes__item"><span class="mono">Brevity</span> The models that omit the most also write the least: GPT-6.1 Terra and GPT-6 Luna give the shortest descriptions (median 68&ndash;84 words, vs. 182&ndash;570 for every other configuration).</p>
+      </div>
+
+      <h3 class="subtitle results-sub" id="all-results-title">All results</h3>
+      <details class="more-results">
+        <summary class="mono"><span class="ind" aria-hidden="true">+</span> All 33 VLM configurations</summary>
+        <div class="tablewrap" role="region" aria-label="Full VLM results" tabindex="0">
+          <table class="rtable">
+            <caption class="sr-only">Full results for all 33 vision-language model configurations, from Tables 12 and 13 of the paper.</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-key="model">Configuration</th>
+                <th scope="col" data-key="type" aria-sort="none"><button type="button" class="th-sort">Hosting</button></th>
+                <th scope="col" data-key="ptf" class="num" aria-sort="none"><button type="button" class="th-sort">Pick Future <span class="unit">%</span></button></th>
+                <th scope="col" data-key="pta" class="num" aria-sort="none"><button type="button" class="th-sort">Pick Action <span class="unit">%</span></button></th>
+                <th scope="col" data-key="sat" class="num" aria-sort="none"><button type="button" class="th-sort">Change facts satisfied <span class="unit">%</span></button></th>
+                <th scope="col" data-key="valid" class="num" aria-sort="none"><button type="button" class="th-sort">Valid action <span class="unit">%</span></button></th>
+                <th scope="col" data-key="noop_dtf" class="num" aria-sort="none"><button type="button" class="th-sort">No-op &middot; describe <span class="unit">/9</span></button></th>
+                <th scope="col" data-key="noop_dta" class="num" aria-sort="none"><button type="button" class="th-sort">No-op &middot; action <span class="unit">/9</span></button></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Claude Opus 5.5 <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="97.2">97.2</td><td class="num" data-v="98.3">98.3</td><td class="num" data-v="53.2">53.2</td><td class="num" data-v="94.7">94.7</td><td class="num" data-v="8">8</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Claude Sonnet 5.5 <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="95.8">95.8</td><td class="num" data-v="95.6">95.6</td><td class="num" data-v="50.3">50.3</td><td class="num" data-v="84.2">84.2</td><td class="num" data-v="7">7</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Claude Haiku 5.5 <span class="tag tag--n">N</span></th><td class="dim">Hosted</td><td class="num" data-v="91.5">91.5</td><td class="num" data-v="91.2">91.2</td><td class="num" data-v="32.5">32.5</td><td class="num" data-v="79.4">79.4</td><td class="num" data-v="5">5</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Claude Haiku 5.5 <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="93.0">93.0</td><td class="num" data-v="94.7">94.7</td><td class="num" data-v="39.7">39.7</td><td class="num" data-v="84.7">84.7</td><td class="num" data-v="7">7</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">GPT-6.1 Terra <span class="tag tag--n">N</span></th><td class="dim">Hosted</td><td class="num" data-v="98.6">98.6</td><td class="num" data-v="97.7">97.7</td><td class="num" data-v="25.2">25.2</td><td class="num" data-v="97.1">97.1</td><td class="num" data-v="7">7</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">GPT-6.1 Terra <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="94.4">94.4</td><td class="num" data-v="98.1">98.1</td><td class="num" data-v="28.0">28.0</td><td class="num" data-v="96.2">96.2</td><td class="num" data-v="9">9</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">GPT-6 Luna <span class="tag tag--n">N</span></th><td class="dim">Hosted</td><td class="num" data-v="73.2">73.2</td><td class="num" data-v="80.6">80.6</td><td class="num" data-v="15.4">15.4</td><td class="num" data-v="90.9">90.9</td><td class="num" data-v="6">6</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">GPT-6 Luna <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="93.0">93.0</td><td class="num" data-v="93.5">93.5</td><td class="num" data-v="27.0">27.0</td><td class="num" data-v="95.2">95.2</td><td class="num" data-v="6">6</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Gemini 4 Argon <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="94.4">94.4</td><td class="num" data-v="97.9">97.9</td><td class="num" data-v="40.0">40.0</td><td class="num" data-v="78.5">78.5</td><td class="num" data-v="8">8</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Gemini 3.8 Flash <span class="tag tag--r">R</span></th><td class="dim">Hosted</td><td class="num" data-v="98.6">98.6</td><td class="num" data-v="95.8">95.8</td><td class="num" data-v="40.7">40.7</td><td class="num" data-v="86.1">86.1</td><td class="num" data-v="6">6</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Gemini 3.5 Flash-Lite</th><td class="dim">Hosted</td><td class="num" data-v="77.5">77.5</td><td class="num" data-v="88.0">88.0</td><td class="num" data-v="34.4">34.4</td><td class="num" data-v="78.5">78.5</td><td class="num" data-v="2">2</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Gemini 3.1 Flash-Lite</th><td class="dim">Hosted</td><td class="num" data-v="63.4">63.4</td><td class="num" data-v="85.5">85.5</td><td class="num" data-v="37.1">37.1</td><td class="num" data-v="82.8">82.8</td><td class="num" data-v="1">1</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Muse Ember</th><td class="dim">Hosted</td><td class="num" data-v="91.5">91.5</td><td class="num" data-v="96.0">96.0</td><td class="num" data-v="36.7">36.7</td><td class="num" data-v="96.2">96.2</td><td class="num" data-v="6">6</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">GLM-5.3 Flash</th><td class="dim">Hosted</td><td class="num" data-v="81.7">81.7</td><td class="num" data-v="86.1">86.1</td><td class="num" data-v="31.4">31.4</td><td class="num" data-v="78.9">78.9</td><td class="num" data-v="3">3</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">MiniMax M3.1 Flash</th><td class="dim">Hosted</td><td class="num" data-v="84.5">84.5</td><td class="num" data-v="92.2">92.2</td><td class="num" data-v="42.0">42.0</td><td class="num" data-v="90.4">90.4</td><td class="num" data-v="5">5</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Qwen3.8-27B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="76.1">76.1</td><td class="num" data-v="86.3">86.3</td><td class="num" data-v="29.7">29.7</td><td class="num" data-v="85.2">85.2</td><td class="num" data-v="0">0</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Qwen3.8-27B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="90.1">90.1</td><td class="num" data-v="92.6">92.6</td><td class="num" data-v="41.3">41.3</td><td class="num" data-v="91.4">91.4</td><td class="num" data-v="6">6</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Qwen3.6-35B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="66.2">66.2</td><td class="num" data-v="79.6">79.6</td><td class="num" data-v="27.8">27.8</td><td class="num" data-v="84.2">84.2</td><td class="num" data-v="3">3</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Qwen3.6-35B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="78.9">78.9</td><td class="num" data-v="76.8">76.8</td><td class="num" data-v="38.9">38.9</td><td class="num" data-v="86.6">86.6</td><td class="num" data-v="2">2</td><td class="num" data-v="7">7</td></tr>
+              <tr><th scope="row">Qwen3.5-9B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="64.8">64.8</td><td class="num" data-v="77.7">77.7</td><td class="num" data-v="23.5">23.5</td><td class="num" data-v="74.2">74.2</td><td class="num" data-v="2">2</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Qwen3.5-9B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="64.8">64.8</td><td class="num" data-v="76.2">76.2</td><td class="num" data-v="26.4">26.4</td><td class="num" data-v="84.2">84.2</td><td class="num" data-v="1">1</td><td class="num" data-v="7">7</td></tr>
+              <tr><th scope="row">Qwen3-VL-32B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="70.4">70.4</td><td class="num" data-v="80.4">80.4</td><td class="num" data-v="24.4">24.4</td><td class="num" data-v="79.4">79.4</td><td class="num" data-v="4">4</td><td class="num" data-v="9">9</td></tr>
+              <tr><th scope="row">Qwen3-VL-32B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="67.6">67.6</td><td class="num" data-v="77.3">77.3</td><td class="num" data-v="31.4">31.4</td><td class="num" data-v="88.0">88.0</td><td class="num" data-v="3">3</td><td class="num" data-v="7">7</td></tr>
+              <tr><th scope="row">Qwen3-VL-8B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="42.3">42.3</td><td class="num" data-v="67.4">67.4</td><td class="num" data-v="21.9">21.9</td><td class="num" data-v="71.3">71.3</td><td class="num" data-v="1">1</td><td class="num" data-v="9">9</td></tr>
+              <tr><th scope="row">Qwen3-VL-8B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="50.7">50.7</td><td class="num" data-v="64.2">64.2</td><td class="num" data-v="24.6">24.6</td><td class="num" data-v="67.5">67.5</td><td class="num" data-v="2">2</td><td class="num" data-v="8">8</td></tr>
+              <tr><th scope="row">Gemma-4 31B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="69.0">69.0</td><td class="num" data-v="80.8">80.8</td><td class="num" data-v="27.5">27.5</td><td class="num" data-v="75.6">75.6</td><td class="num" data-v="2">2</td><td class="num" data-v="9">9</td></tr>
+              <tr><th scope="row">Gemma-4 31B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="78.9">78.9</td><td class="num" data-v="83.4">83.4</td><td class="num" data-v="28.9">28.9</td><td class="num" data-v="88.5">88.5</td><td class="num" data-v="2">2</td><td class="num" data-v="9">9</td></tr>
+              <tr><th scope="row">Gemma-4 26B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="47.9">47.9</td><td class="num" data-v="71.6">71.6</td><td class="num" data-v="25.7">25.7</td><td class="num" data-v="60.8">60.8</td><td class="num" data-v="1">1</td><td class="num" data-v="9">9</td></tr>
+              <tr><th scope="row">Gemma-4 26B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="38.0">38.0</td><td class="num" data-v="66.1">66.1</td><td class="num" data-v="28.8">28.8</td><td class="num" data-v="85.2">85.2</td><td class="num" data-v="3">3</td><td class="num" data-v="9">9</td></tr>
+              <tr><th scope="row">Gemma-4 12B <span class="tag tag--n">N</span></th><td class="dim">Local</td><td class="num" data-v="53.5">53.5</td><td class="num" data-v="68.4">68.4</td><td class="num" data-v="20.4">20.4</td><td class="num" data-v="57.4">57.4</td><td class="num" data-v="4">4</td><td class="num" data-v="9">9</td></tr>
+              <tr><th scope="row">Gemma-4 12B <span class="tag tag--r">R</span></th><td class="dim">Local</td><td class="num" data-v="43.7">43.7</td><td class="num" data-v="57.3">57.3</td><td class="num" data-v="30.1">30.1</td><td class="num" data-v="69.9">69.9</td><td class="num" data-v="3">3</td><td class="num" data-v="9">9</td></tr>
+              <tr><th scope="row">Gemma-3 27B</th><td class="dim">Local</td><td class="num" data-v="52.1">52.1</td><td class="num" data-v="59.2">59.2</td><td class="num" data-v="21.1">21.1</td><td class="num" data-v="44.0">44.0</td><td class="num" data-v="1">1</td><td class="num" data-v="7">7</td></tr>
+              <tr><th scope="row">Gemma-3 12B</th><td class="dim">Local</td><td class="num" data-v="45.1">45.1</td><td class="num" data-v="52.4">52.4</td><td class="num" data-v="18.5">18.5</td><td class="num" data-v="38.3">38.3</td><td class="num" data-v="0">0</td><td class="num" data-v="7">7</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">From Tables&nbsp;12 and&nbsp;13 of the paper. &ldquo;No-op&rdquo; columns
+          count, out of the nine unchanged-state transitions, how many the configuration recognizes
+          as unchanged (Describe the Future and Describe the Action, respectively).</p>
+      </details>
+
+      <details class="more-results">
+        <summary class="mono"><span class="ind" aria-hidden="true">+</span> All 29 image-editing configurations</summary>
+        <div class="tablewrap" role="region" aria-label="Full Render the Future results" tabindex="0">
+          <table class="rtable">
+            <caption class="sr-only">Full Render the Future results for all 29 editing configurations, from Table 14 of the paper.</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-key="model">Editor</th>
+                <th scope="col" data-key="type" aria-sort="none"><button type="button" class="th-sort">Hosting</button></th>
+                <th scope="col" data-key="all" class="num" aria-sort="none"><button type="button" class="th-sort">Change facts <span class="unit">%</span></button></th>
+                <th scope="col" data-key="e" class="num" aria-sort="none"><button type="button" class="th-sort">Exact <span class="unit">%</span></button></th>
+                <th scope="col" data-key="t" class="num" aria-sort="none"><button type="button" class="th-sort">Trend <span class="unit">%</span></button></th>
+                <th scope="col" data-key="facts" class="num" aria-sort="none"><button type="button" class="th-sort">Preservation <span class="unit">%</span></button></th>
+                <th scope="col" data-key="ocr" class="num" aria-sort="none"><button type="button" class="th-sort">OCR <span class="unit">%</span></button></th>
+                <th scope="col" data-key="psnr" class="num" aria-sort="none"><button type="button" class="th-sort">PSNR <span class="unit">&uarr;</span></button></th>
+                <th scope="col" data-key="ssim" class="num" aria-sort="none"><button type="button" class="th-sort">SSIM <span class="unit">&uarr;</span></button></th>
+                <th scope="col" data-key="lpips" class="num" aria-sort="none"><button type="button" class="th-sort">LPIPS <span class="unit">&darr;</span></button></th>
+                <th scope="col" data-key="prec" class="num" aria-sort="none"><button type="button" class="th-sort">Precision <span class="unit">%</span></button></th>
+                <th scope="col" data-key="rec" class="num" aria-sort="none"><button type="button" class="th-sort">Recall <span class="unit">%</span></button></th>
+                <th scope="col" data-key="gen" class="num" aria-sort="none"><button type="button" class="th-sort">Generated <span class="unit">/218</span></button></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Qwen Image 3 Pro</th><td class="dim">Hosted</td><td class="num" data-v="53.9">53.9</td><td class="num" data-v="60.1">60.1</td><td class="num" data-v="50.1">50.1</td><td class="num" data-v="89.6">89.6</td><td class="num" data-v="69.6">69.6</td><td class="num" data-v="17.55">17.55</td><td class="num" data-v="0.768">0.768</td><td class="num" data-v="0.254">0.254</td><td class="num" data-v="27.7">27.7</td><td class="num" data-v="74.3">74.3</td><td class="num" data-v="209">209</td></tr>
+              <tr><th scope="row">Nano Banana 2.1</th><td class="dim">Hosted</td><td class="num" data-v="47.6">47.6</td><td class="num" data-v="49.4">49.4</td><td class="num" data-v="46.5">46.5</td><td class="num" data-v="90.4">90.4</td><td class="num" data-v="86.6">86.6</td><td class="num" data-v="17.60">17.60</td><td class="num" data-v="0.785">0.785</td><td class="num" data-v="0.190">0.190</td><td class="num" data-v="27.8">27.8</td><td class="num" data-v="72.3">72.3</td><td class="num" data-v="217">217</td></tr>
+              <tr><th scope="row">Gemini 3.1 Flash-Lite Image</th><td class="dim">Hosted</td><td class="num" data-v="27.0">27.0</td><td class="num" data-v="30.5">30.5</td><td class="num" data-v="24.9">24.9</td><td class="num" data-v="84.1">84.1</td><td class="num" data-v="79.9">79.9</td><td class="num" data-v="17.06">17.06</td><td class="num" data-v="0.771">0.771</td><td class="num" data-v="0.211">0.211</td><td class="num" data-v="26.6">26.6</td><td class="num" data-v="70.6">70.6</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">GPT Image 2.6 Sunburst</th><td class="dim">Hosted</td><td class="num" data-v="24.9">24.9</td><td class="num" data-v="27.5">27.5</td><td class="num" data-v="23.4">23.4</td><td class="num" data-v="93.9">93.9</td><td class="num" data-v="85.2">85.2</td><td class="num" data-v="19.64">19.64</td><td class="num" data-v="0.863">0.863</td><td class="num" data-v="0.169">0.169</td><td class="num" data-v="27.8">27.8</td><td class="num" data-v="50.5">50.5</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.3 Image</th><td class="dim">Hosted</td><td class="num" data-v="46.6">46.6</td><td class="num" data-v="62.2">62.2</td><td class="num" data-v="37.3">37.3</td><td class="num" data-v="92.9">92.9</td><td class="num" data-v="89.6">89.6</td><td class="num" data-v="17.82">17.82</td><td class="num" data-v="0.800">0.800</td><td class="num" data-v="0.187">0.187</td><td class="num" data-v="28.0">28.0</td><td class="num" data-v="68.5">68.5</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">Seedream 5.0 Pro</th><td class="dim">Hosted</td><td class="num" data-v="26.1">26.1</td><td class="num" data-v="30.9">30.9</td><td class="num" data-v="23.1">23.1</td><td class="num" data-v="90.6">90.6</td><td class="num" data-v="88.5">88.5</td><td class="num" data-v="21.17">21.17</td><td class="num" data-v="0.891">0.891</td><td class="num" data-v="0.157">0.157</td><td class="num" data-v="30.5">30.5</td><td class="num" data-v="40.6">40.6</td><td class="num" data-v="216">216</td></tr>
+              <tr><th scope="row">Seedream 5.0 Flash</th><td class="dim">Hosted</td><td class="num" data-v="13.7">13.7</td><td class="num" data-v="19.7">19.7</td><td class="num" data-v="10.0">10.0</td><td class="num" data-v="92.2">92.2</td><td class="num" data-v="89.3">89.3</td><td class="num" data-v="20.97">20.97</td><td class="num" data-v="0.892">0.892</td><td class="num" data-v="0.156">0.156</td><td class="num" data-v="28.2">28.2</td><td class="num" data-v="38.4">38.4</td><td class="num" data-v="216">216</td></tr>
+              <tr><th scope="row">GPT Image 2.6 Flare</th><td class="dim">Hosted</td><td class="num" data-v="17.2">17.2</td><td class="num" data-v="21.9">21.9</td><td class="num" data-v="14.4">14.4</td><td class="num" data-v="93.4">93.4</td><td class="num" data-v="84.3">84.3</td><td class="num" data-v="19.52">19.52</td><td class="num" data-v="0.858">0.858</td><td class="num" data-v="0.173">0.173</td><td class="num" data-v="27.8">27.8</td><td class="num" data-v="49.9">49.9</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">MAI Image 2.6</th><td class="dim">Hosted</td><td class="num" data-v="21.4">21.4</td><td class="num" data-v="30.0">30.0</td><td class="num" data-v="16.2">16.2</td><td class="num" data-v="94.4">94.4</td><td class="num" data-v="42.4">42.4</td><td class="num" data-v="13.53">13.53</td><td class="num" data-v="0.622">0.622</td><td class="num" data-v="0.453">0.453</td><td class="num" data-v="23.3">23.3</td><td class="num" data-v="83.7">83.7</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">Muse Image</th><td class="dim">Hosted</td><td class="num" data-v="33.1">33.1</td><td class="num" data-v="36.0">36.0</td><td class="num" data-v="31.4">31.4</td><td class="num" data-v="87.1">87.1</td><td class="num" data-v="83.3">83.3</td><td class="num" data-v="15.93">15.93</td><td class="num" data-v="0.722">0.722</td><td class="num" data-v="0.262">0.262</td><td class="num" data-v="27.2">27.2</td><td class="num" data-v="76.3">76.3</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.2 Dev</th><td class="dim">Local</td><td class="num" data-v="3.4">3.4</td><td class="num" data-v="7.3">7.3</td><td class="num" data-v="1.0">1.0</td><td class="num" data-v="87.6">87.6</td><td class="num" data-v="91.6">91.6</td><td class="num" data-v="21.34">21.34</td><td class="num" data-v="0.900">0.900</td><td class="num" data-v="0.155">0.155</td><td class="num" data-v="27.3">27.3</td><td class="num" data-v="20.2">20.2</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.3 Klein <span class="tag">raw</span></th><td class="dim">Local</td><td class="num" data-v="2.2">2.2</td><td class="num" data-v="4.3">4.3</td><td class="num" data-v="1.0">1.0</td><td class="num" data-v="94.2">94.2</td><td class="num" data-v="90.2">90.2</td><td class="num" data-v="21.37">21.37</td><td class="num" data-v="0.891">0.891</td><td class="num" data-v="0.151">0.151</td><td class="num" data-v="26.4">26.4</td><td class="num" data-v="31.3">31.3</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.3 Klein <span class="tag">rewritten</span></th><td class="dim">Local</td><td class="num" data-v="19.3">19.3</td><td class="num" data-v="27.0">27.0</td><td class="num" data-v="14.6">14.6</td><td class="num" data-v="89.4">89.4</td><td class="num" data-v="88.3">88.3</td><td class="num" data-v="20.40">20.40</td><td class="num" data-v="0.881">0.881</td><td class="num" data-v="0.162">0.162</td><td class="num" data-v="28.2">28.2</td><td class="num" data-v="43.1">43.1</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.3 Klein Base <span class="tag">raw</span></th><td class="dim">Local</td><td class="num" data-v="3.7">3.7</td><td class="num" data-v="5.1">5.1</td><td class="num" data-v="2.8">2.8</td><td class="num" data-v="94.2">94.2</td><td class="num" data-v="93.1">93.1</td><td class="num" data-v="21.42">21.42</td><td class="num" data-v="0.903">0.903</td><td class="num" data-v="0.149">0.149</td><td class="num" data-v="27.6">27.6</td><td class="num" data-v="17.5">17.5</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.3 Klein Base <span class="tag">rewritten</span></th><td class="dim">Local</td><td class="num" data-v="15.8">15.8</td><td class="num" data-v="23.6">23.6</td><td class="num" data-v="11.1">11.1</td><td class="num" data-v="92.2">92.2</td><td class="num" data-v="91.6">91.6</td><td class="num" data-v="20.69">20.69</td><td class="num" data-v="0.896">0.896</td><td class="num" data-v="0.158">0.158</td><td class="num" data-v="31.1">31.1</td><td class="num" data-v="31.1">31.1</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.2 Klein 4B <span class="tag">raw</span></th><td class="dim">Local</td><td class="num" data-v="1.8">1.8</td><td class="num" data-v="1.7">1.7</td><td class="num" data-v="1.8">1.8</td><td class="num" data-v="97.5">97.5</td><td class="num" data-v="92.0">92.0</td><td class="num" data-v="21.10">21.10</td><td class="num" data-v="0.897">0.897</td><td class="num" data-v="0.160">0.160</td><td class="num" data-v="26.1">26.1</td><td class="num" data-v="25.8">25.8</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.2 Klein 4B <span class="tag">rewritten</span></th><td class="dim">Local</td><td class="num" data-v="5.6">5.6</td><td class="num" data-v="7.7">7.7</td><td class="num" data-v="4.4">4.4</td><td class="num" data-v="95.4">95.4</td><td class="num" data-v="91.8">91.8</td><td class="num" data-v="20.78">20.78</td><td class="num" data-v="0.897">0.897</td><td class="num" data-v="0.158">0.158</td><td class="num" data-v="28.2">28.2</td><td class="num" data-v="29.6">29.6</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">LongCat Image Edit</th><td class="dim">Local</td><td class="num" data-v="3.5">3.5</td><td class="num" data-v="2.1">2.1</td><td class="num" data-v="4.4">4.4</td><td class="num" data-v="77.7">77.7</td><td class="num" data-v="29.2">29.2</td><td class="num" data-v="13.74">13.74</td><td class="num" data-v="0.612">0.612</td><td class="num" data-v="0.468">0.468</td><td class="num" data-v="22.5">22.5</td><td class="num" data-v="82.6">82.6</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.2 Klein 9B <span class="tag">raw</span></th><td class="dim">Local</td><td class="num" data-v="2.9">2.9</td><td class="num" data-v="5.6">5.6</td><td class="num" data-v="1.3">1.3</td><td class="num" data-v="94.4">94.4</td><td class="num" data-v="92.0">92.0</td><td class="num" data-v="21.37">21.37</td><td class="num" data-v="0.900">0.900</td><td class="num" data-v="0.154">0.154</td><td class="num" data-v="27.6">27.6</td><td class="num" data-v="26.1">26.1</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.2 Klein 9B <span class="tag">rewritten</span></th><td class="dim">Local</td><td class="num" data-v="8.4">8.4</td><td class="num" data-v="12.4">12.4</td><td class="num" data-v="5.9">5.9</td><td class="num" data-v="89.1">89.1</td><td class="num" data-v="90.7">90.7</td><td class="num" data-v="20.27">20.27</td><td class="num" data-v="0.893">0.893</td><td class="num" data-v="0.164">0.164</td><td class="num" data-v="28.9">28.9</td><td class="num" data-v="29.6">29.6</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.2 Klein 9B Base</th><td class="dim">Local</td><td class="num" data-v="2.4">2.4</td><td class="num" data-v="5.6">5.6</td><td class="num" data-v="0.5">0.5</td><td class="num" data-v="94.2">94.2</td><td class="num" data-v="93.3">93.3</td><td class="num" data-v="21.76">21.76</td><td class="num" data-v="0.904">0.904</td><td class="num" data-v="0.146">0.146</td><td class="num" data-v="27.2">27.2</td><td class="num" data-v="22.8">22.8</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.1 Kontext</th><td class="dim">Local</td><td class="num" data-v="1.6">1.6</td><td class="num" data-v="0.9">0.9</td><td class="num" data-v="2.1">2.1</td><td class="num" data-v="87.6">87.6</td><td class="num" data-v="33.5">33.5</td><td class="num" data-v="14.08">14.08</td><td class="num" data-v="0.632">0.632</td><td class="num" data-v="0.456">0.456</td><td class="num" data-v="24.4">24.4</td><td class="num" data-v="82.1">82.1</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">Qwen Image 2.1 <span class="tag">raw</span></th><td class="dim">Local</td><td class="num" data-v="1.3">1.3</td><td class="num" data-v="2.1">2.1</td><td class="num" data-v="0.8">0.8</td><td class="num" data-v="96.7">96.7</td><td class="num" data-v="76.5">76.5</td><td class="num" data-v="16.83">16.83</td><td class="num" data-v="0.750">0.750</td><td class="num" data-v="0.221">0.221</td><td class="num" data-v="26.8">26.8</td><td class="num" data-v="67.8">67.8</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">Qwen Image 2.1 <span class="tag">rewritten</span></th><td class="dim">Local</td><td class="num" data-v="12.2">12.2</td><td class="num" data-v="16.7">16.7</td><td class="num" data-v="9.5">9.5</td><td class="num" data-v="94.7">94.7</td><td class="num" data-v="76.8">76.8</td><td class="num" data-v="16.50">16.50</td><td class="num" data-v="0.742">0.742</td><td class="num" data-v="0.228">0.228</td><td class="num" data-v="27.1">27.1</td><td class="num" data-v="72.1">72.1</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">FLUX.2 Klein 4B Base</th><td class="dim">Local</td><td class="num" data-v="0.8">0.8</td><td class="num" data-v="1.7">1.7</td><td class="num" data-v="0.3">0.3</td><td class="num" data-v="98.0">98.0</td><td class="num" data-v="93.6">93.6</td><td class="num" data-v="21.81">21.81</td><td class="num" data-v="0.902">0.902</td><td class="num" data-v="0.146">0.146</td><td class="num" data-v="25.9">25.9</td><td class="num" data-v="23.4">23.4</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">LongCat Image Edit Turbo</th><td class="dim">Local</td><td class="num" data-v="2.4">2.4</td><td class="num" data-v="3.0">3.0</td><td class="num" data-v="2.1">2.1</td><td class="num" data-v="94.9">94.9</td><td class="num" data-v="30.9">30.9</td><td class="num" data-v="14.26">14.26</td><td class="num" data-v="0.640">0.640</td><td class="num" data-v="0.403">0.403</td><td class="num" data-v="22.4">22.4</td><td class="num" data-v="79.4">79.4</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">Qwen Image 2.1 Turbo <span class="tag">raw</span></th><td class="dim">Local</td><td class="num" data-v="1.1">1.1</td><td class="num" data-v="1.7">1.7</td><td class="num" data-v="0.8">0.8</td><td class="num" data-v="98.5">98.5</td><td class="num" data-v="78.4">78.4</td><td class="num" data-v="16.93">16.93</td><td class="num" data-v="0.761">0.761</td><td class="num" data-v="0.211">0.211</td><td class="num" data-v="26.8">26.8</td><td class="num" data-v="65.3">65.3</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">Qwen Image 2.1 Turbo <span class="tag">rewritten</span></th><td class="dim">Local</td><td class="num" data-v="14.0">14.0</td><td class="num" data-v="18.4">18.4</td><td class="num" data-v="11.3">11.3</td><td class="num" data-v="94.4">94.4</td><td class="num" data-v="77.5">77.5</td><td class="num" data-v="16.66">16.66</td><td class="num" data-v="0.753">0.753</td><td class="num" data-v="0.217">0.217</td><td class="num" data-v="27.1">27.1</td><td class="num" data-v="70.3">70.3</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">Qwen Image Edit 2511</th><td class="dim">Local</td><td class="num" data-v="6.3">6.3</td><td class="num" data-v="7.3">7.3</td><td class="num" data-v="5.7">5.7</td><td class="num" data-v="74.9">74.9</td><td class="num" data-v="21.2">21.2</td><td class="num" data-v="14.73">14.73</td><td class="num" data-v="0.663">0.663</td><td class="num" data-v="0.388">0.388</td><td class="num" data-v="23.9">23.9</td><td class="num" data-v="76.7">76.7</td><td class="num" data-v="218">218</td></tr>
+              <tr><th scope="row">Copy input (baseline)</th><td class="dim">Baseline</td><td class="num" data-v="0.2">0.2</td><td class="num" data-v="0.4">0.4</td><td class="num" data-v="0.0">0.0</td><td class="num" data-v="99.5">99.5</td><td class="num">92.2&ndash;92.4</td><td class="num" data-v="23.04">23.04</td><td class="num" data-v="0.916">0.916</td><td class="num" data-v="0.136">0.136</td><td class="num">&mdash;</td><td class="num" data-v="0.0">0.0</td><td class="num">&mdash;</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">From Table&nbsp;14 of the paper. Raw and instruction-rewritten variants are
+          separate rows. Pixel metrics use the changed transitions with a successful generation;
+          &ldquo;Copy input&rdquo; returns the initial screenshot unchanged.</p>
+      </details>
+      </div>
+    </section>
+
+    <!-- ============================== COVERAGE ============================== -->
+    <section class="section wrap" id="coverage" aria-labelledby="coverage-title">
+      <div class="sechead">
+        <span class="mono sechead__idx">05</span>
+        <h2 class="sechead__title" id="coverage-title">The dashboards</h2>
+      </div>
+
+      <figure class="fig fig--wide">
+        <a class="fig__zoom" href="assets/fig10-dashboards.webp" data-caption="Twelve benchmark dashboards, two per domain, in five languages.">
+          <img src="assets/fig10-dashboards.webp"
+               srcset="assets/fig10-dashboards-1200.webp 1200w, assets/fig10-dashboards.webp 2400w"
+               sizes="min(1134px, calc(100vw - 2 * clamp(20px, 4.5vw, 52px) - 2px))" width="2400" height="1961" loading="lazy"
+               alt="A grid of twelve dashboard screenshots, two per domain, with language tags: Time Series, Business, Learning, Environment, Maps, Health in English, Korean, Italian, Portuguese, and Thai.">
+        <span class="mono figcap__hint">Zoom</span></a>
+        <figcaption class="figcap">
+          <span class="mono figcap__label">Fig.&nbsp;07</span>
+          <p>Twelve of the 188 dashboards, two per domain, in five languages. Every transition is
+            recorded at a fixed 1280&times;720 resolution with the DOM, accessibility tree, and
+            network responses kept for construction &mdash; and hidden from evaluated models.</p>
+        </figcaption>
+      </figure>
+
+    </section>
+
+    <!-- ============================== CITATION ============================== -->
+    <section class="section wrap" id="citation" aria-labelledby="citation-title">
+      <div class="sechead">
+        <span class="mono sechead__idx">06</span>
+        <h2 class="sechead__title" id="citation-title">Citation</h2>
+      </div>
+      <pre class="cite__block" id="bibtex"><code>TBD &mdash; citation will be added soon.</code></pre>
+      <p class="cite__note">Data. All dashboards come from Tableau Public, whose <a href="https://public.tableau.com/app/data-policy">data policy</a> permits third-party use for AI research and development.</p>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <span class="wordmark wordmark--small"><span class="brand-dash">Dash</span><span class="brand-world">World</span></span>
+      <p class="mono">&copy; DashWorld</p>
+      <a class="mono foot__top" href="#top">Back to top &uarr;</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <dialog class="lightbox" id="lightbox" aria-label="Figure preview">
+    <div class="lightbox__bar">
+      <p class="mono lightbox__cap" id="lightbox-cap"></p>
+      <button class="lightbox__close mono" id="lightbox-close" type="button" aria-label="Close">Close &times;</button>
+    </div>
+    <img id="lightbox-img" alt="">
+  </dialog>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
