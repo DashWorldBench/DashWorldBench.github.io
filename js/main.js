@@ -17,12 +17,26 @@
 
   const applyTheme = (mode) => {
     doc.dataset.theme = mode;
+    const video = document.getElementById('overview-video');
+    const source = video?.querySelector('source');
+    const src = 'assets/dashworld_' + (mode === 'dark' ? 'dark' : 'light') + '.mp4';
+    if (source && source.getAttribute('src') !== src) {
+      const time = video.currentTime;
+      const wasPlaying = !video.paused && !video.ended;
+      source.setAttribute('src', src);
+      video.load();
+      video.addEventListener('loadedmetadata', () => {
+        video.currentTime = time;
+        if (wasPlaying) video.play().catch(() => {});
+      }, { once: true });
+    }
+
     if (themeToggle) {
       themeToggle.setAttribute('aria-pressed', String(mode === 'dark'));
       themeToggle.setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = mode === 'dark' ? '#14171A' : '#F5F3EE';
+    if (meta) meta.content = mode === 'dark' ? '#14171A' : '#F6F7F8';
   };
 
   applyTheme(readStoredTheme() || 'light');
@@ -46,22 +60,6 @@
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update, { passive: true });
     update();
-  }
-
-  /* ---------- reveal on scroll ---------- */
-  const revealSelector = ['.sechead', '.lede', '.fig', '.split__text', '.bars'].join(',');
-  const revealEls = Array.from(document.querySelectorAll(revealSelector));
-  if (!reduceMotion && 'IntersectionObserver' in window) {
-    revealEls.forEach((el) => el.classList.add('rv'));
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.05 });
-    revealEls.forEach((el) => io.observe(el));
   }
 
   /* ---------- nav scroll-spy ---------- */
@@ -105,6 +103,9 @@
           nav.scrollTo({ left: nav.scrollLeft + offset, behavior: reduceMotion ? 'instant' : 'smooth' });
         }
       }
+      if (currentId === null && nav.scrollLeft > 0) {
+        nav.scrollTo({ left: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+      }
     };
     window.addEventListener('scroll', setActive, { passive: true });
     window.addEventListener('resize', setActive, { passive: true });
@@ -125,10 +126,7 @@
     const cellValue = (row, key) => {
       const idx = headers.findIndex((h) => h.dataset.key === key);
       const cell = row.cells[idx];
-      if (!cell) return null;
-      if (cell.dataset.v !== undefined) return parseFloat(cell.dataset.v);
-      if (cell.classList.contains('num')) return null; // no rank: "N", "--", ranges
-      return cell.textContent.trim().toLowerCase();
+      return cell?.dataset.v === undefined ? null : parseFloat(cell.dataset.v);
     };
 
     sortable.forEach((th) => {
@@ -145,10 +143,7 @@
           const nb = typeof vb === 'number' && !isNaN(vb);
           if (na && nb) return sortDir * (va - vb);
           if (na !== nb) return na ? -1 : 1; // ranked values above unranked
-          if (va === null && vb === null) return 0;
-          if (va === null) return 1; // unranked rows last, both directions
-          if (vb === null) return -1;
-          return sortDir * String(va).localeCompare(String(vb));
+          return 0; // keep unranked rows in their original order
         });
         sorted.forEach((r) => tbody.appendChild(r));
       };
@@ -453,6 +448,57 @@
           bootAnatomy();
         });
     }
+  }
+
+  /* ---------- citation copy ---------- */
+  const copyBibtex = document.getElementById('copy-bibtex');
+  const copyStatus = document.getElementById('copy-status');
+  const bibtexCode = document.querySelector('#bibtex code');
+
+  if (copyBibtex && copyStatus && bibtexCode) {
+    let resetCopyTimer;
+    let copyAttempt = 0;
+
+    copyBibtex.addEventListener('click', async () => {
+      const attempt = ++copyAttempt;
+      clearTimeout(resetCopyTimer);
+      const text = bibtexCode.textContent;
+      let copied = false;
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (_) { /* try the selection fallback */ }
+
+      if (attempt !== copyAttempt) return;
+
+      if (!copied) {
+        const selection = window.getSelection();
+        if (selection) {
+          const range = document.createRange();
+          range.selectNodeContents(bibtexCode);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          try { copied = document.execCommand('copy'); } catch (_) { /* keep the citation selected */ }
+          if (copied) selection.removeAllRanges();
+        }
+      }
+
+      if (!copied) {
+        copyBibtex.textContent = 'Copy';
+        copyStatus.textContent = 'Copy failed: the citation is selected; press Ctrl+C or Cmd+C.';
+        return;
+      }
+
+      copyBibtex.textContent = 'Copied';
+      copyStatus.textContent = 'BibTeX copied to clipboard';
+      resetCopyTimer = setTimeout(() => {
+        copyBibtex.textContent = 'Copy';
+        copyStatus.textContent = '';
+      }, 2000);
+    });
   }
 
   /* ---------- lightbox ---------- */
